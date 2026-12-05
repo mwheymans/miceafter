@@ -39,64 +39,53 @@
 #'
 #' @export
 pool_propdiff_nw <- function(object,
-                             conf.level=0.95)
-{
+                             conf.level = 0.95) {
 
-  if(all(class(object)!="mistats"))
-    stop("object must be of class 'mistats'")
-  if(!is.list(object$statistics))
-    stop("object must be a list")
+  if (!inherits(object, "mistats"))
+    stop("'object' must be of class 'mistats'")
+  if (!is.list(object$statistics))
+    stop("'object$statistics' must be a list")
 
-  obj1 <-
-    lapply(object$statistics,
-           function(x) x[, c("prop1", "se1", "n1")])
-  obj0 <-
-    lapply(object$statistics,
-           function(x) x[, c("prop0", "se0", "n0")])
+  # Check if strata = TRUE
+  if (!isTRUE(object$statistics[[1L]]$strata))
+    stop("'object' must be the result of propdiff_wald(..., strata = TRUE)")
 
-  obj1 <-
-    list(statistics=obj1)
-  obj0 <-
-    list(statistics=obj0)
-  class(obj0) <- class(obj1) <- 'mistats'
+  # Extract per-group results
+  obj1 <- lapply(object$statistics, `[[`, "gr1")
+  obj0 <- lapply(object$statistics, `[[`, "gr0")
 
-  p0_pool <-
-    pool_prop_wilson(obj0, conf.level=conf.level)
-  p1_pool <-
-    pool_prop_wilson(obj1, conf.level=conf.level)
+  obj1 <- structure(list(statistics = obj1), class = "mistats")
+  obj0 <- structure(list(statistics = obj0), class = "mistats")
 
-  w0 <-
-    p0_pool[-1]
-  w1 <-
-    p1_pool[-1]
+  # Pool proportions with Wilson
+  p1_pool <- pool_prop_wilson(obj1,
+                              conf.level = conf.level)
+  p0_pool <- pool_prop_wilson(obj0,
+                              conf.level = conf.level)
 
-  l0 <-
-    w0[1]
-  u0 <-
-    w0[2]
-  l1 <-
-    w1[1]
-  u1 <-
-    w1[2]
+  phat1 <- p1_pool[1L, "Prop"]
+  phat0 <- p0_pool[1L, "Prop"]
+  l1    <- p1_pool[1L, 2L]
+  u1    <- p1_pool[1L, 3L]
+  l0    <- p0_pool[1L, 2L]
+  u0    <- p0_pool[1L, 3L]
 
-  phat0 <-
-    p0_pool[1]
-  phat1 <-
-    p1_pool[1]
+  # Newcombe-Wilson formula
+  prop_diff <- phat1 - phat0
+  lower     <- prop_diff - sqrt((phat1 - l1)^2 + (u0 - phat0)^2)
+  upper     <- prop_diff + sqrt((phat0 - l0)^2 + (u1 - phat1)^2)
 
-  prop_diff <-
-    phat1 - phat0
+  ci_names <- c(
+    paste0(conf.level * 100, "% CI low"),
+    paste0(conf.level * 100, "% CI high")
+  )
 
-  lower <-
-    prop_diff - sqrt((phat1-l1)^2 + (u0-phat0)^2)
-  upper <-
-    prop_diff + sqrt((phat0-l0)^2 + (u1-phat1)^2)
+  output <- matrix(
+    c(prop_diff, lower, upper),
+    nrow = 1L, ncol = 3L
+  )
+  colnames(output) <- c("Prop diff", ci_names)
 
-  output <-
-    round(matrix(c(prop_diff, lower, upper), 1, 3), 4)
-  colnames(output) <-
-    c("Prop diff", "CI L NW", "CI U NW")
-  class(output) <-
-    "mipool"
+  class(output) <- "mipool"
   return(output)
 }

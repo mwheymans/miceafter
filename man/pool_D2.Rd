@@ -7,24 +7,37 @@
 pool_D2(dw, v)
 }
 \arguments{
-\item{dw}{a vector of chi square values obtained after multiple imputation.}
+\item{dw}{a vector of chi square values obtained after multiple imputation,
+one value per imputed dataset (at least 2), without missing or negative values.}
 
-\item{v}{single value for the degrees of freedom of the chi square statistic.}
+\item{v}{single positive value for the degrees of freedom of the chi square
+statistic (the number of parameters tested, k). Used as the numerator
+degrees of freedom (df1) of the F-test.}
 }
 \value{
-The pooled chi square values as the D2 statistic, the p-value,
-the numerator, df1 and denominator, df2 degrees of freedom for the
-F-test.
+A named numeric vector with \code{D2} (the pooled test statistic,
+compared with an F distribution), \code{p} (the p-value), \code{df1}
+(numerator degrees of freedom, equal to \code{v}) and \code{df2}
+(denominator degrees of freedom).
 }
 \description{
 \code{pool_D2} The D2 statistic to combine the Chi square values
-across Multiply Imputed datasets.
+across Multiply Imputed datasets (Li, Meng, Raghunathan and Rubin, 1991).
+}
+\details{
+The D2 statistic can be negative when the chi square values
+differ strongly between imputed datasets. The p-value is then 1. When all
+chi square values are equal, df2 is infinite.
 }
 \examples{
   pool_D2(c(2.25, 3.95, 6.24, 5.27, 2.81), 4)
 
 }
 \references{
+Li, K. H., Xiao-Li Meng, Trivellore E. Raghunathan and Donald B. Rubin.
+Significance levels from repeated p-values with multiply imputed data.
+Statistica Sinica 1991:65-92.
+
 Eekhout I, van de Wiel MA, Heymans MW. Methods for significance testing of categorical
 covariates in logistic regression models after multiple imputation: power and applicability
 analysis. BMC Med Res Methodol. 2017;17(1):129.

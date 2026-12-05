@@ -5,22 +5,23 @@
 \title{Calculates the difference between proportions and standard error
 according to method Agresti-Caffo}
 \usage{
-propdiff_ac(y, x, formula, data)
+propdiff_ac(formula, data)
 }
 \arguments{
-\item{y}{0-1 binary response variable.}
-
-\item{x}{0-1 binary independent variable.}
-
 \item{formula}{A formula object to specify the model as normally used by glm.}
 
 \item{data}{An objects of class \code{milist}, created by
 \code{df2milist}, \code{list2milist} or \code{mids2milist}.}
+
+\item{y}{0-1 binary response variable.}
+
+\item{x}{0-1 binary independent variable.}
 }
 \value{
-The difference between proportions, the standard error
-according to Agresti-Caffo and complete data degrees of freedom
-(dfcom) as n-1.
+The difference between proportions according Agresti-Caffo,
+to calculate the confidence intervals, the standard error
+according to Agresti-Caffo, the complete data degrees of freedom
+(dfcom) as n-1 and the difference between proportions according to Wald.
 }
 \description{
 \code{propdiff_ac} Calculates the difference between proportions

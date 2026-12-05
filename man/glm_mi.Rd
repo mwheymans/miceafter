@@ -2,7 +2,7 @@
 % Please edit documentation in R/glm_mi.R
 \name{glm_mi}
 \alias{glm_mi}
-\title{Direct Pooling and model selection of Linear and Logistic regression
+\title{Pooling and model selection of Linear and Logistic regression
 models across multiply imputed data.}
 \usage{
 glm_mi(

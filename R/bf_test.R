@@ -8,8 +8,7 @@
 #' @param x categorical variable.
 #' @param formula A formula object to specify the model as normally
 #'  used by glm. Use 'factor' to define the grouping variable.
-#' @param data An objects of class \code{milist}, created by
-#'  \code{df2milist}, \code{list2milist} or \code{mids2milist}.
+#' @param data A data frame.
 #'
 #' @details The Levene's test centers around means to calculate
 #'  outcome residuals, the Brown-Forsythe test around the median.
@@ -33,46 +32,44 @@
 #' ra <- with(imp_dat, expr=bf_test(Pain ~ factor(Carrying)))
 #'
 #' @export
-bf_test <- function(y,
-                    x,
-                    formula,
-                    data){
+bf_test <- function(formula,
+                    data) {
 
-  call <- match.call()
+  if (!inherits(formula, "formula"))
+    stop("'formula' must be a formula, e.g. outcome ~ group")
+  if (is.null(data))
+    stop("'data' must be provided")
 
-  if(!inherits(y,"formula")){
-    eval_prop <- eval(call[[1L]], parent.frame())
-    df <- data.frame(y, x)
-  } else {
-    eval_prop <-
-      eval(call[[2]], parent.frame())
-    fit <-
-      lm(eval_prop, y=TRUE, x=TRUE)
-    nr_var <-
-      attr(fit$terms, "term.labels")
-    if(length(nr_var) > 1)
-      stop("Include only one independent categorical variable")
-    df <-
-      fit$model
-    names(df) <- c("y", "x")
-  }
-  df$x <- factor(df$x)
-  # center on subgroup medians
-  df_new <- df %>%
-    group_by(x) %>%
-    mutate(resd = abs(y-median(y))) %>%
-    dplyr::select(x, .data$resd)
-  fit_new <-
-    lm(resd ~ x, data=df_new)
-  fstats <-
-    summary(fit_new)$'fstatistic'
-  qhat <-
-    coef(fit_new)
-  ui <-
-    vcov(fit_new)
-  dfcom <-
-    df.residual(fit_new)
-  obj <-
-    list(fstats=fstats, qhat=qhat, vcov=ui, dfcom=dfcom)
-  return(obj)
+  fit    <-
+    lm(formula, data = data, y = TRUE, x = TRUE)
+  nr_var <-
+    attr(fit$terms, "term.labels")
+
+  if (length(nr_var) != 1L)
+    stop("Formula must contain exactly one categorical grouping variable")
+
+  df <-
+    fit$model
+  names(df)  <-
+    c("y", "x")
+  df$x <-
+    factor(df$x)
+
+  # Brown-Forsythe
+  grp_list <- lapply(split(df, df$x), function(grp) {
+    grp$resd <- abs(grp$y - median(grp$y))
+    grp[, c("x", "resd")]
+  })
+  df_new <- do.call(rbind, grp_list)
+
+  # residuals
+  fit_new <- lm(resd ~ x, data = df_new)
+
+  output <- list(
+    fstats = summary(fit_new)$fstatistic,
+    qhat   = coef(fit_new),
+    vcov   = vcov(fit_new),
+    dfcom  = df.residual(fit_new)
+  )
+  return(output)
 }

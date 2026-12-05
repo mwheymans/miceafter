@@ -110,6 +110,16 @@ pool_glm <- function(object,
   nimp <-
     length(object$statistics)
 
+  # detect factor variables
+  var_contrast <-
+    object$statistics[[1]]$contrasts
+
+  var_class <-
+    attr(terms(object$statistics[[1]]), "dataClasses")
+
+  fn <- sum(grepl("factor", var_class))
+  fn_id <- grep("factor", var_class)
+
   imp_dat <- list()
   for (i in 1:nimp) {
     imp_dat[[i]] <-
@@ -117,11 +127,21 @@ pool_glm <- function(object,
   }
   names_temp <-
     clean_P(names(imp_dat[[1]]))
-
   imp_id <-
     rep(1:nimp, each=nrow(imp_dat[[1]]))
+
   imp_dat <-
-    data.frame(imp_id, do.call("rbind", imp_dat))
+    data.frame(do.call("rbind", imp_dat))
+
+  if(!is.null(var_contrast)){
+    for(i in 1:length(var_contrast)){
+      contrasts(imp_dat[, fn_id[i]]) <-
+        var_contrast[[i]]
+    }
+  }
+
+  imp_dat <-
+    data.frame(imp_id, imp_dat)
   names(imp_dat) <-
     c("imp_id", names_temp)
 

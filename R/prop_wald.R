@@ -6,10 +6,15 @@
 #'  provides degrees of freedom to be used
 #'  in function \code{with.miceafter}.
 #'
-#' @param x name of variable to calculate proportion.
-#' @param formula A formula object to specify the model as normally used by glm.
-#' @param data An objects of class \code{milist}, created by
-#'  \code{df2milist}, \code{list2milist} or \code{mids2milist}.
+#' @param formula A formula of the form \code{outcome ~ 1}, where \code{outcome}
+#'   is a binary (0/1) response variable. The right-hand side must always be
+#'   \code{1} as no predictors are allowed. Either \code{formula} or \code{var}
+#'   must be provided, but not both.
+#' @param var A single character string giving the name of the binary (0/1)
+#'   outcome variable in \code{data}, e.g. \code{var = "outcome"}. Either
+#'   \code{var} or \code{formula} must be provided, but not both.
+#' @param data An object of class \code{milist}, created by
+#'   \code{df2milist}, \code{list2milist}, or \code{mids2milist}.
 #'
 #' @return The proportion, standard error and complete data
 #'  degrees of freedom (dfcom) as n-1.
@@ -23,47 +28,50 @@
 #' ra <- with(imp_dat, expr=prop_wald(Chronic ~ 1))
 #'
 #' @export
-prop_wald <- function(x,
-                      formula,
-                      data){
+prop_wald <- function(data,
+                      formula = NULL,
+                      var     = NULL) {
 
-  call <- match.call()
+  if (is.null(formula) && is.null(var))
+    stop("Provide either 'formula' (e.g. outcome ~ 1) or 'var' (a variable name as a string)")
+  if (!is.null(formula) && !is.null(var))
+    stop("Provide either 'formula' or 'var', not both")
 
-  if(!inherits(x,"formula")){
-    eval_prop <-
-      eval(call[[1]], parent.frame())
-    if(!all(x==1 | x==0))
-      stop("x variable should be a 0 - 1 variable")
+  if (!is.null(var)) {
+    # if variable name provided
+    if (!is.character(var) || length(var) != 1L)
+      stop("'var' must be a single variable name as a character string, e.g. var = 'outcome'")
+    if (!var %in% names(data))
+      stop(paste0("Variable '", var, "' not found in 'data'"))
+    y <- data[[var]]
 
-    p <-
-      sum(x)
-    n <-
-      length(x)
+  } else {
+    # if formula provided
+    if (!inherits(formula, "formula"))
+      stop("'formula' must be a formula, e.g. outcome ~ 1")
 
-    # Proportion and Standard Error according to Wald
-    phat <-
-      p/n
-    se_phat <-
-      sqrt((phat*(1-phat))/n)
-    dfcom <-
-      n-1
-  } else{
-    eval_prop <-
-      eval(call[[2]], parent.frame())
-    # Proportion and Standard Error via formula
-    fit <-
-      glm(eval_prop, family=binomial)
-    if(!is_empty(attr(fit$terms, "term.labels")))
-      stop("Model can only include an outcome variable,
-           Use '1' for the independent variable")
-    dfcom <-
-      df.residual(fit)
-    phat <-
-      exp(coef(fit)) / (1 + exp(coef(fit)))
-    se_phat <-
-      sqrt((phat*(1-phat))/(dfcom+1))
+    fit <- glm(formula, data = data, family = binomial)
+
+    if (length(attr(fit$terms, "term.labels")) > 0L)
+      stop("Model can only include an outcome variable.
+           Use '~ 1' as the right-hand side, e.g. outcome ~ 1")
+
+    y <- fit$model[[1L]]
   }
-  obj <-
-    c(phat, se_phat, dfcom)
-  obj
+
+  # Outcome variable
+  if (!all(y == 1L | y == 0L))
+    stop("Outcome variable must be binary (0/1 only)")
+
+  n       <- length(y)
+  phat    <- sum(y) / n
+  se_phat <- sqrt((phat * (1 - phat)) / n)
+  dfcom   <- n - 1L
+
+  obj <- list(
+    estimate = phat,
+    se       = se_phat,
+    df       = dfcom
+  )
+  return(obj)
 }

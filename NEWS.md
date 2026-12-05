@@ -1,4 +1,4 @@
-# Package 0.5.0
+# Package 1.0.0
 
-This is the first release of the package.
+This is the newest release of the package.
 More will follow!

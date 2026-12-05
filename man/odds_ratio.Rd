@@ -13,8 +13,7 @@ odds_ratio(y, x, formula, data)
 
 \item{formula}{A formula object to specify the model as normally used by glm.}
 
-\item{data}{An objects of class \code{milist}, created by
-\code{df2milist}, \code{df2milist} or \code{mids2milist}.}
+\item{data}{Optional. A data frame on which to evaluate or refit the model.}
 }
 \value{
 The odds ratio, related standard error and complete

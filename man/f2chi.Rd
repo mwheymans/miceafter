@@ -9,7 +9,8 @@ f2chi(f, df_num)
 \arguments{
 \item{f}{a vector of F values.}
 
-\item{df_num}{single value for the numerator degrees of freedom of the F test.}
+\item{df_num}{single value for the numerator degrees
+of freedom of the F test.}
 }
 \value{
 The Chi square values.

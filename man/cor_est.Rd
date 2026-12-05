@@ -17,7 +17,9 @@ cor_est(y, x, data, method = "pearson", se_method = "normal")
 \item{method}{a character string indicating which correlation coefficient
 is used for the test. One of "pearson" (default), "kendall", or "spearman".}
 
-\item{se_method}{Method to calculate standard error. See details.}
+\item{se_method}{Method to calculate standard error. If "normal" than
+the basic method is used, if "fieler" than the method of Fieler is used.
+See details.}
 }
 \value{
 The correlation coefficient, standard error and complete data
@@ -34,7 +36,6 @@ The basic method to calculate the standard error is by:
 
 For the Spearman correlation coefficients se_method "fieller"
 is calculated as:
-
 \deqn{se = \sqrt(\frac{1.06}{n-3})}
 
 For the Kendall correlation coefficients se_method "fieller"

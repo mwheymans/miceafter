@@ -5,13 +5,16 @@
 \title{Calculates the pooled single proportion confidence intervals according
 to Wilson across multiply imputed datasets.}
 \usage{
-pool_prop_wilson(object, conf.level = 0.95)
+pool_prop_wilson(object, conf.level = 0.95, df_small = TRUE)
 }
 \arguments{
 \item{object}{An object of class 'mistats' ('Multiply Imputed
 Statistical Analysis').}
 
 \item{conf.level}{Confidence level of the confidence intervals.}
+
+\item{df_small}{A logical value indicating if the small-sample correction
+for Rubin's Rules should be applied. Default is \code{TRUE}.}
 }
 \value{
 The proportion and the 95\% Confidence interval according to Wilson.
@@ -43,5 +46,5 @@ The American Statistician, 74:2, 109-115, DOI: 10.1080/00031305.2018.1473796.
 \code{\link{with.milist}}, \code{\link{prop_wald}}
 }
 \author{
-Martijn Heymans, 2021
+Martijn Heymans, 2026
 }

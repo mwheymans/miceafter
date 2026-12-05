@@ -4,25 +4,24 @@
 \alias{t_test}
 \title{Calculates the one, two and paired sample t-test}
 \usage{
-t_test(y, x, formula, data, paired = FALSE, var_equal = TRUE)
+t_test(formula, data, paired = FALSE, var_equal = TRUE)
 }
 \arguments{
-\item{y}{numeric response variable.}
+\item{formula}{A formula of the form \code{y ~ x}, where \code{y} is the
+numeric response variable and \code{x} is a categorical variable with
+exactly two groups.}
 
-\item{x}{categorical variable with 2 groups.}
+\item{data}{An object of class \code{milist}, created by
+\code{df2milist}, \code{list2milist}, or \code{mids2milist}.}
 
-\item{formula}{A formula object to specify the model as normally
-used by glm.}
+\item{paired}{Logical. If \code{TRUE} a paired t-test is performed.
+Default is \code{FALSE}. Groups must be of equal size when
+\code{paired = TRUE}.}
 
-\item{data}{An objects of class \code{milist}, created by
-\code{df2milist}, \code{list2milist} or \code{mids2milist}.}
-
-\item{paired}{a logical indicating whether you want
-a paired t-test (TRUE) or not (FALSE, default).}
-
-\item{var_equal}{a logical, if TRUE equal variances are assumed, if FALSE
-(default) equal variances are not assumed and Welch correction
-is applied for the number of degrees of freedom. See detail.}
+\item{var_equal}{Logical. If \code{TRUE} equal variances are assumed and
+a pooled variance estimate is used (Student's t-test). If \code{FALSE}
+(default) equal variances are not assumed and the Welch-Satterthwaite
+correction is applied to the degrees of freedom.}
 }
 \value{
 An object containing the following objects are extracted:

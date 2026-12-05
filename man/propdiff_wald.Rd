@@ -5,13 +5,9 @@
 \title{Calculates the difference between proportions and standard error
 according to Wald}
 \usage{
-propdiff_wald(y, x, formula, data, strata = FALSE)
+propdiff_wald(formula, data, strata = FALSE)
 }
 \arguments{
-\item{y}{0-1 binary response variable.}
-
-\item{x}{0-1 binary independent variable.}
-
 \item{formula}{A formula object to specify the model as normally used by glm.}
 
 \item{data}{An objects of class \code{milist}, created by
@@ -28,7 +24,7 @@ degrees of freedom (dfcom) as n-1.
 \description{
 \code{propdiff_wald} Calculates the difference between proportions and
 standard error according to Wald and degrees of freedom to
-be used in function \code{with.miceafter}.
+be used in function \code{with.milist}.
 }
 \examples{
 

@@ -4,6 +4,12 @@ title: "cran_comments"
 
 ## Resubmission
 This is a resubmission. In this version I have:
+Updated version nr to 1.0.0.
+Did some error checking and correction.
+- Added new functions model_LL_fixed, pool_aic, pool_aic_diff.
+
+## Resubmission
+This is a resubmission. In this version I have:
 Updated version nr to 0.5.0.
 Did some error checking and correction.
 

@@ -4,18 +4,17 @@
 \alias{bf_test}
 \title{Calculates the Brown-Forsythe test.}
 \usage{
-bf_test(y, x, formula, data)
+bf_test(formula, data)
 }
 \arguments{
-\item{y}{numeric response variable.}
-
-\item{x}{categorical variable.}
-
 \item{formula}{A formula object to specify the model as normally
 used by glm. Use 'factor' to define the grouping variable.}
 
-\item{data}{An objects of class \code{milist}, created by
-\code{df2milist}, \code{list2milist} or \code{mids2milist}.}
+\item{data}{A data frame.}
+
+\item{y}{numeric response variable.}
+
+\item{x}{categorical variable.}
 }
 \value{
 An object containing:

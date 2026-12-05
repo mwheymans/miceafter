@@ -5,7 +5,7 @@
 \title{Calculates the pooled difference between proportions and standard error
 according to Agresti-Caffo across multiply imputed datasets.}
 \usage{
-pool_propdiff_ac(object, conf.level = 0.95, dfcom = NULL)
+pool_propdiff_ac(object, conf.level = 0.95, dfcom = NULL, df_small = TRUE)
 }
 \arguments{
 \item{object}{An object of class 'mistats' ('Multiply Imputed
@@ -15,10 +15,13 @@ Statistical Analysis').}
 
 \item{dfcom}{Complete data degrees of freedom. Default
 number is taken from function \code{propdiff_ac}}
+
+\item{df_small}{A logical value indicating if the small-sample correction
+for Rubin's Rules should be applied. Default is \code{TRUE}.}
 }
 \value{
-The proportion, the Confidence intervals, the standard error and
-statistic.
+The pooled proportion, pooled standard error, t-value and
+confidence intervals.
 }
 \description{
 \code{pool_propdiff_ac} Calculates the pooled difference between proportions
@@ -51,5 +54,5 @@ intervals for two independent binomial proportions. Stat Methods Med Res.
 \code{\link{with.milist}}, \code{\link{propdiff_ac}}
 }
 \author{
-Martijn Heymans, 2021
+Martijn Heymans, 2026
 }

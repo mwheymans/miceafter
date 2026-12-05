@@ -5,7 +5,7 @@
 \title{Calculates the pooled difference between proportions and standard error
 according to Wald across multiply imputed datasets.}
 \usage{
-pool_propdiff_wald(object, conf.level = 0.95, dfcom = NULL)
+pool_propdiff_wald(object, conf.level = 0.95, dfcom = NULL, df_small = TRUE)
 }
 \arguments{
 \item{object}{An object of class 'mistats' ('Multiply Imputed
@@ -15,6 +15,9 @@ Statistical Analysis').}
 
 \item{dfcom}{Complete data degrees of freedom. Default
 number is taken from function \code{propdiff_wald}}
+
+\item{df_small}{A logical value indicating if the small-sample correction
+for Rubin's Rules should be applied. Default is \code{TRUE}.}
 }
 \value{
 The proportion, the Confidence intervals,

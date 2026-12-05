@@ -11,3 +11,5 @@
 ^\.github$
 ^docs$
 ^CRAN-SUBMISSION$
+^\.positai$
+^\.claude$

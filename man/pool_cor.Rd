@@ -5,24 +5,21 @@
 \title{Calculates the pooled correlation coefficient and Confidence intervals}
 \usage{
 pool_cor(
-  data,
+  object,
   conf.level = 0.95,
   dfcom = NULL,
-  statistic = TRUE,
-  df_small = TRUE,
-  approxim = "tdistr"
+  statistic = FALSE,
+  df_small = TRUE
 )
 }
 \arguments{
-\item{data}{An object of class 'mistats' ('Multiply Imputed
-Statistical Analysis'.) or a m x 2 matrix with C-index
-values and standard errors in the first and second column.
-For the latter option dfcom has to be provided.}
+\item{object}{An object of class 'mistats' ('Multiply Imputed
+Statistical Analysis'.).}
 
 \item{conf.level}{conf.level Confidence level of the confidence intervals.}
 
 \item{dfcom}{Number of completed-data analysis degrees of freedom.
-Default number is taken from function \code{cindex}}
+Default number is taken from function \code{cor_est}}
 
 \item{statistic}{if TRUE (default) the test statistic and p-value are
 provided, if FALSE these are not shown. See details.}
@@ -30,9 +27,6 @@ provided, if FALSE these are not shown. See details.}
 \item{df_small}{if TRUE (default) the (Barnard & Rubin) small sample
 correction for the degrees of freedom is applied, if FALSE the old
 number of degrees of freedom is calculated.}
-
-\item{approxim}{if "tdistr" a t-distribution is used (default), if "zdistr"
-a z-distribution is used to derive a p-value for the test statistic.}
 }
 \value{
 An object of class \code{mipool} from which the following objects

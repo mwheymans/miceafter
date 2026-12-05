@@ -10,9 +10,11 @@ pool_D4(data, nimp, impvar, fm0, fm1, robust = TRUE, model_type = "binomial")
 \item{data}{Data frame with stacked multiple imputed datasets.
 The original dataset that contains missing values must be excluded from the
 dataset. The imputed datasets must be distinguished by an imputation variable,
-specified under impvar, and starting by 1.}
+specified under impvar, and starting by 1. Rows with missing values in the
+variables of \code{fm0} or \code{fm1} are removed with a warning.}
 
-\item{nimp}{A numerical scalar. Number of imputed datasets. Default is 5.}
+\item{nimp}{A numerical scalar. Number of imputed datasets to use, at least 2
+and at most the number of imputed datasets in \code{data}.}
 
 \item{impvar}{A character vector. Name of the variable that distinguishes the
 imputed datasets.}
@@ -24,8 +26,8 @@ imputed datasets.}
 \item{robust}{if TRUE a robust LRT is used (algorithm 1 in Chan and Meng), otherwise
 algorithm 2 is used.}
 
-\item{model_type}{if TRUE (default) a logistic regression model is fitted, otherwise
-a linear regression model is used}
+\item{model_type}{A character string. \code{"binomial"} (default) fits a logistic
+regression model, \code{"linear"} a linear regression model.}
 }
 \value{
 The D4 statistic, the numerator, df1 and denominator, df2 degrees of freedom

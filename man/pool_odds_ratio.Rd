@@ -4,7 +4,7 @@
 \alias{pool_odds_ratio}
 \title{Calculates the pooled odds ratio (OR) and related confidence interval.}
 \usage{
-pool_odds_ratio(object, conf.level = 0.95, dfcom = NULL)
+pool_odds_ratio(object, conf.level = 0.95, dfcom = NULL, df_small = TRUE)
 }
 \arguments{
 \item{object}{An object of class 'mistats' ('Multiply Imputed
@@ -14,6 +14,9 @@ Statistical Analysis')}
 
 \item{dfcom}{Complete data degrees of freedom. Default
 number is taken from function \code{odds_ratio}}
+
+\item{df_small}{A logical value indicating if the small-sample correction
+for Rubin's Rules should be applied. Default is \code{TRUE}.}
 }
 \value{
 The pooled OR and confidence intervals.

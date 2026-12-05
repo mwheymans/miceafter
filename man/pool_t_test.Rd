@@ -4,7 +4,13 @@
 \alias{pool_t_test}
 \title{Calculates the pooled t-test and Confidence intervals}
 \usage{
-pool_t_test(object, conf.level = 0.95, dfcom = NULL, statistic = FALSE)
+pool_t_test(
+  object,
+  conf.level = 0.95,
+  dfcom = NULL,
+  df_small = TRUE,
+  statistic = FALSE
+)
 }
 \arguments{
 \item{object}{An object of class 'mistats' ('Multiply Imputed
@@ -14,6 +20,9 @@ Statistical Analysis'.)}
 
 \item{dfcom}{Number of completed-data analysis degrees of freedom.
 Default number is taken from function \code{cindex}.}
+
+\item{df_small}{A logical value indicating if the small-sample correction
+for Rubin's Rules should be applied. Default is \code{TRUE}.}
 
 \item{statistic}{if TRUE (default) the test statistic and p-value are
 provided, if FALSE these are not shown.}

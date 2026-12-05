@@ -24,6 +24,8 @@ reference:
   - t_test
 - title: Functions to Pool Statistical Analyses
 - contents:
+  - pool_aic
+  - pool_aic_diff
   - pool_bftest
   - pool_cindex
   - pool_cor
@@ -51,6 +53,7 @@ reference:
   - invlogit
   - invlogit_ci
   - logit_trans
+  - model_LL_fixed
   - pool_D4
 - title: Datasets used in examples and tutorials
 - contents:

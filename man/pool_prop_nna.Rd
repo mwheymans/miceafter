@@ -3,26 +3,58 @@
 \name{pool_prop_nna}
 \alias{pool_prop_nna}
 \title{Calculates the pooled proportion and confidence intervals
-using an approximate Beta distribution.}
+for multiply imputed data}
 \usage{
-pool_prop_nna(object, conf.level = 0.95)
+pool_prop_nna(
+  object,
+  conf.level = 0.95,
+  method = c("beta", "rubin"),
+  df_small = TRUE
+)
 }
 \arguments{
 \item{object}{An object of class 'mistats' ('Multiply Imputed
-Statistical Analysis').}
+Statistical Analysis'), as returned by \code{with(imp_dat,
+expr = prop_nna(...))}.}
 
 \item{conf.level}{Confidence level of the confidence intervals.}
+
+\item{method}{Pooling method, either \code{"beta"} (default) or
+\code{"rubin"}. See Details.}
+
+\item{df_small}{Logical. If \code{TRUE} (default), the Barnard-Rubin
+(1999) adjustment to the degrees of freedom is applied when
+\code{method = "rubin"}. Ignored when \code{method = "beta"}.}
 }
 \value{
-The pooled proportion and the 95\% Confidence interval.
+A 1-row matrix with the pooled proportion and the confidence
+interval bounds at the requested \code{conf.level}.
 }
 \description{
-\code{pool_prop_nna} Calculates the pooled proportion and
-confidence intervals using an approximate Beta distribution.
+\code{pool_prop_nna} calculates the pooled proportion and
+confidence intervals using the posterior mean and variance
+returned by \code{prop_nna}, with a choice between two pooling
+approaches.
 }
 \details{
-The parameters for the Beta distribution are calculated
-using the method of moments (Gelman et al. p. 582).
+Two pooling methods are available:
+
+\code{method = "beta"} (default) pools the posterior means and
+variances from each imputed dataset using Rubin's Rules, and then
+fits a Beta distribution to the pooled mean and total variance using
+the method of moments (Gelman et al. p. 582). The pooled proportion is
+reported as the median of this Beta distribution, and the confidence
+interval is formed from its quantiles. Because the Beta distribution
+is restricted to \eqn{[0,1]}, this avoids confidence bounds outside the
+natural range of a proportion.
+
+\code{method = "rubin"} applies the standard Rubin's Rules combination
+to the posterior means and variances, and constructs a t-distribution
+based confidence interval using the pooled degrees of freedom (with
+optional Barnard-Rubin correction via \code{df_small}). The resulting
+interval is clamped to \eqn{[0,1]} if it would otherwise extend beyond
+these bounds. The complete-data degrees of freedom (\code{dfcom = n-1})
+are taken from \code{prop_nna}.
 }
 \examples{
 
@@ -30,6 +62,10 @@ using the method of moments (Gelman et al. p. 582).
  ra <- with(imp_dat, expr=prop_nna(Radiation))
  res <- pool_prop_nna(ra)
  res
+
+ # Using standard Rubin's Rules instead of the Beta approximation
+ res_rubin <- pool_prop_nna(ra, method = "rubin")
+ res_rubin
 
 }
 \references{

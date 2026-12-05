@@ -2,8 +2,6 @@
 #'
 #' \code{risk_ratio} Calculates the risk ratio and standard error.
 #'
-#' @param x 0-1 binary independent variable.
-#' @param y 0-1 binary response variable.
 #' @param formula A formula object to specify the model as
 #'  normally used by glm.
 #' @param data An objects of class \code{milist}, created by
@@ -25,63 +23,59 @@
 #' ra <- with(imp_dat, expr=risk_ratio(Chronic ~ Radiation))
 #'
 #' @export
-risk_ratio <- function(y, x, formula, data){
+risk_ratio <- function(formula,
+                       data) {
 
-  call <- match.call()
+  if (!inherits(formula, "formula"))
+    stop("'formula' must be a formula, e.g. outcome ~ exposure")
+  if (is.null(data))
+    stop("'data' must be provided")
 
-  names_var <-
-    all.vars(call, functions = FALSE)
-  if(length(names_var) > 2)
-    stop("Include only one independent variable in x or formula")
+  # model frame
+  mf      <- model.frame(formula, data = data)
+  nr_var  <- attr(terms(formula), "term.labels")
 
-  if(!inherits(y,"formula")){
-    eval_prop <-
-      eval(call[[1L]], parent.frame())
-    X <-
-      data.frame(y, x)
-  } else {
-    call <-
-      eval(call[[2L]], parent.frame())
-    X <-
-      model.frame(call)
-    colnames(X) <-
-      c('y', 'x')
-  }
-  if(!all(X$x==1 | X$x==0))
-    stop("x variable should be a 0 - 1 variable")
-  if(!all(X$y==1 | X$y==0))
-    stop("y variable should be a 0 - 1 variable")
+  if (length(nr_var) != 1L)
+    stop("Formula must contain exactly one binary exposure variable")
+
+  colnames(mf) <- c("y", "x")
+
+  # binary outcome check
+  if (!all(mf$y == 1L | mf$y == 0L))
+    stop("Outcome variable 'y' must be binary (0/1 only)")
+
+  gr <- sort(unique(mf$x))
+  if (length(gr) != 2L)
+    stop("Exposure variable 'x' must have exactly two groups")
 
   sub1 <-
-    subset(X, x==1)
+    mf[mf$x == gr[2L], ]   # exposed group
   sub0 <-
-    subset(X, x==0)
-
-  n1 <-
+    mf[mf$x == gr[1L], ]   # reference group
+  n1   <-
     nrow(sub1)
-  n0 <-
+  n0   <-
     nrow(sub0)
+  x1   <-
+    sum(sub1$y)
+  x0   <-
+    sum(sub0$y)
 
-  x1 <-
-    nrow(subset(sub1, y==1))
-  x0 <-
-    nrow(subset(sub0, y==1))
+  if (x1 == 0L || x0 == 0L)
+    stop("One or both groups have zero events; risk ratio is undefined")
 
-  p1hat <-
-    x1/n1
-  p0hat <-
-    x0/n0
+  # risk ratio on log scale
+  p1hat  <- x1 / n1
+  p0hat  <- x0 / n0
+  log_rr <- log(p1hat / p0hat)
+  se_log_rr <- sqrt(1/x1 - 1/n1 + 1/x0 - 1/n0)
+  dfcom  <- n1 + n0 - 2L
 
-  dfcom <-
-    (n1+n0)-2
-  rr <-
-    p1hat / p0hat
-  rr_se <-
-    sqrt(1/x1 - 1/n1 + 1/x0 - 1/n0)
-  output <-
-    matrix(c(rr, rr_se, dfcom), 1, 3)
-  colnames(output) <-
-    c("RR", "SE", "dfcom")
-  output
+  output <- list(
+    estimate = log_rr,
+    se       = se_log_rr,
+    df       = dfcom,
+    groups   = gr
+  )
+  return(output)
 }
-

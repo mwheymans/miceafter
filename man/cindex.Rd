@@ -7,11 +7,14 @@
 cindex(formula, data)
 }
 \arguments{
-\item{formula}{A formula object to specify the model as
-normally used by glm or coxph.}
+\item{formula}{A formula specifying the model. For Cox proportional hazards
+models use \code{Surv(time, event) ~ x1 + x2}, for logistic regression
+use \code{outcome ~ x1 + x2}. The model type is automatically detected
+from the left-hand side of the formula.}
 
-\item{data}{An object of class \code{milist}, created by
-\code{df2milist}, \code{list2milist} or \code{mids2milist}.}
+\item{data}{A data frame containing the variables in \code{formula}. An
+object of class \code{milist}, created by \code{df2milist},
+\code{list2milist}, or \code{mids2milist}.}
 }
 \value{
 The c-index, related standard error and
@@ -26,7 +29,7 @@ to be further used in function \code{with.milist}.
 
  imp_dat <- df2milist(lbpmilr, impvar="Impnr")
  ra <- with(data=imp_dat,
- expr = cindex(glm(Chronic ~ Gender + Radiation, family=binomial)))
+  expr = cindex(glm(Chronic ~ Gender + Radiation, family=binomial)))
 
 }
 \seealso{

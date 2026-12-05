@@ -4,51 +4,42 @@
 \alias{pool_scalar_RR}
 \title{Rubin's Rules for scalar estimates}
 \usage{
-pool_scalar_RR(
-  est,
-  se,
-  logit_trans = FALSE,
-  conf.level = 0.95,
-  statistic = FALSE,
-  dfcom = NULL,
-  df_small = TRUE,
-  approxim = "tdistr"
-)
+pool_scalar_RR(est, se, statistic = FALSE, dfcom = NULL, df_small = TRUE)
 }
 \arguments{
 \item{est}{a numerical vector of parameter estimates.}
 
 \item{se}{a numerical vector of standard error estimates.}
 
-\item{logit_trans}{If TRUE logit transformation of parameter values
-is applied before pooling, if FALSE (default), pooling is done
-on the original parameter scale.}
-
-\item{conf.level}{Confidence level of the confidence intervals.}
-
-\item{statistic}{if TRUE the test statistic and confidence interval are
+\item{statistic}{if TRUE the test statistic and p-value are
 provided, if FALSE (default) these are not shown.}
 
-\item{dfcom}{The complete data analysis degrees of freedom.}
+\item{dfcom}{The complete data analysis degrees of freedom.
+(dfcom=n-k, with n the hypothetical complete data and k the number of
+fitted parameters).}
 
 \item{df_small}{if TRUE (default) the (Barnard & Rubin) small sample
 correction for the degrees of freedom is applied, if FALSE the old
 number of degrees of freedom is calculated.}
-
-\item{approxim}{if "tdistr" a t-distribution is used (default), if "zdistr"
-a z-distribution is used to derive a p-value according to the test statistic.}
 }
 \value{
 A list object from which the following objects are extracted:
 \itemize{
 \item  \code{pool_est} the pooled parameter value.
 \item  \code{pool_se} the pooled standard error value.
-\item  \code{t} quantile of the t-distribution (to calculate
-confidence intervals).
-\item  \code{r} the relative increase in variance due to missing data.
+\item  \code{riv} relative increase in variance.
+(ratio of between imputation variance to complete-data sampling variance)
+\item  \code{lambda} (ratio of between imputation variance to total
+sampling variance)
+\item  \code{fmi} fraction missing information.
+(ratio of between imputation variance to total sampling variance,
+controlled for finite number of imputations)
+\item  \code{var_w} within imputation variance.
+\item  \code{var_b} between imputation variance.
+\item  \code{var_t} total variance.
+\item  \code{m} number of multiply imputed datasets.
 \item  \code{dfcom} complete data degrees of freedom.
-\item  \code{v_adj} adjusted degrees of freedom (according to
-Barnard and Rubin 1999)
+\item  \code{df} small sample degrees of freedom
 }
 }
 \description{
@@ -56,12 +47,12 @@ Barnard and Rubin 1999)
 estimates
 }
 \details{
-The t-value is the quantile value of the t-distribution that can
-be used to calculate confidence intervals according to
-\eqn{est_{pooled} +/- t_{1-\alpha/2} * se_{pooled}}. When statistic is
-TRUE the test statistic is calculated as
-\eqn{statistic = est{pooled}/se{pooled}}. The p-value is than
-derived using the t-distribution and adjusted degrees of freedom.
+Rubin's rules are applied to the estimates and their standard
+errors. With df_small = TRUE the degrees of freedom of Barnard and Rubin
+(1999) are used. When statistic is TRUE the test statistic is
+\eqn{pool_est / pool_se}, with a two-sided p-value from the t-distribution
+with \code{df} degrees of freedom. A confidence interval can be calculated
+as \eqn{pool_est +/- qt(0.975, df) * pool_se}.
 }
 \examples{
 est <- c(0.4, 0.6, 0.8)

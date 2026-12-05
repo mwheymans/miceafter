@@ -4,28 +4,29 @@
 \alias{pool_cindex}
 \title{Calculates the pooled C-index and Confidence intervals}
 \usage{
-pool_cindex(data, conf.level = 0.95, dfcom = NULL)
+pool_cindex(object, conf.level = 0.95, dfcom = NULL, df_small = TRUE)
 }
 \arguments{
-\item{data}{An object of class 'mistats' ('Multiply Imputed
-Statistical Analysis'.) or a m x 2 matrix with correlation
-coefficients and standard errors in the first and second column.
-For the latter option dfcom has to be provided.}
+\item{object}{An object of class \code{mistats} or a matrix/data.frame
+containing estimated C-index values, standard errors, and sample sizes
+in the columns (ordered as "est", "se", "n").}
 
-\item{conf.level}{conf.level Confidence level of the confidence intervals.}
+\item{conf.level}{Confidence levels for the calculated confidence intervals.
+Default is \code{0.95}.}
 
-\item{dfcom}{Number of completed-data analysis degrees of freedom.
-Default number is taken from function \code{cindex}}
+\item{dfcom}{A number of the completed-data degrees of freedom.
+Must be provided if \code{object} is a matrix or data frame.}
+
+\item{df_small}{A logical value indicating if the small-sample correction
+for Rubin's Rules should be applied. Default is \code{TRUE}.}
 }
 \value{
-The pooled c-index value and the confidence intervals.
+An object of class \code{mipool} consisting of a 1x4 matrix
+containing the pooled C-index, the critical value, and the lower and
+upper bounds of the confidence interval.
 }
 \description{
 \code{pool_cindex} Calculates the pooled C-index and Confidence intervals.
-}
-\details{
-Rubin's Rules are used for pooling. The C-index values are log
-transformed before pooling and finally back transformed.
 }
 \section{Vignettes}{
 

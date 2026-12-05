@@ -42,75 +42,53 @@
 #' ra <- with(imp_dat, expr=propdiff_ac(y=Chronic, x=Radiation))
 #'
 #' @export
-propdiff_ac <- function(y,
-                        x,
-                        formula,
-                        data){
+propdiff_ac <- function(formula,
+                        data) {
 
-  call <- match.call()
+  if (!inherits(formula, "formula"))
+    stop("'formula' must be a formula, e.g. outcome ~ exposure")
 
-  names_var <-
-    all.vars(call, functions = FALSE)
-  if(length(names_var) > 2)
-    stop("Include only one independent variable in x or formula")
+  nr_var <- attr(terms(formula), "term.labels")
+  if (length(nr_var) != 1L)
+    stop("Formula must contain exactly one binary exposure variable")
 
-  if(!inherits(y,"formula")){
-    eval_prop <-
-      eval(call[[1L]], parent.frame())
-    X <-
-      data.frame(y, x)
-  } else {
-    call <-
-      eval(call[[2L]], parent.frame())
-    X <-
-      model.frame(call)
-    colnames(X) <-
-      c('y', 'x')
-  }
-  if(!all(X$x==1 | X$x==0))
-    stop("x variable should be a 0 - 1 variable")
-  if(!all(X$y==1 | X$y==0))
-    stop("y variable should be a 0 - 1 variable")
+  mf <-
+    model.frame(formula, data = data)
+  colnames(mf) <- c("y", "x")
 
-  sub1 <-
-    subset(X, x==1)
-  sub0 <-
-    subset(X, x==0)
+  if (!all(mf$y == 1L | mf$y == 0L))
+    stop("Outcome variable must be binary (0/1 only)")
 
-  n1 <-
-    nrow(sub1)
-  n0 <-
-    nrow(sub0)
+  gr <- sort(unique(mf$x))
+  if (length(gr) != 2L)
+    stop("Exposure variable must have exactly two groups")
 
-  x1 <-
-    nrow(subset(sub1, y==1))
-  x0 <-
-    nrow(subset(sub0, y==1))
-
-  dfcom <-
-    (n0+n1)-1
-
-  # Wald
-  p0hat <-
-    x0/n0
-  p1hat <-
-    x1/n1
-  phat_diff <-
-    p1hat - p0hat
+  sub1 <- mf[mf$x == gr[2L], ]
+  sub0 <- mf[mf$x == gr[1L], ]
+  n1   <- nrow(sub1)
+  n0   <- nrow(sub0)
+  x1   <- sum(sub1$y)
+  x0   <- sum(sub0$y)
 
   # Agresti-Caffo
-  p0hat_ac <-
-    (x0 + 1)/(n0 + 2)
   p1hat_ac <-
-    (x1 + 1)/(n1 + 2)
+    (x1 + 1L) / (n1 + 2L)
+  p0hat_ac <-
+    (x0 + 1L) / (n0 + 2L)
 
-  phat_diff_ac <-
+  phat_diff_ac    <-
     p1hat_ac - p0hat_ac
   se_phat_diff_ac <-
-    sqrt((p0hat_ac * (1 - p0hat_ac)/(n0 + 2)) + (p1hat_ac * (1 - p1hat_ac)/(n1 + 2)))
-  output <-
-    matrix(c(phat_diff_ac, se_phat_diff_ac, dfcom, phat_diff), 1, 4)
-  colnames(output) <-
-    c("Prop diff AC", "SE", "dfcom", "Prop diff Wald")
+    sqrt((p1hat_ac * (1 - p1hat_ac) / (n1 + 2L)) +
+           (p0hat_ac * (1 - p0hat_ac) / (n0 + 2L)))
+  dfcom <-
+    n0 + n1 - 2L
+
+  output <- list(
+    estimate = phat_diff_ac,
+    se       = se_phat_diff_ac,
+    df       = dfcom,
+    groups   = gr
+  )
   return(output)
 }

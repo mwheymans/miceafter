@@ -4,13 +4,9 @@
 \alias{risk_ratio}
 \title{Calculates the risk ratio (RR) and standard error.}
 \usage{
-risk_ratio(y, x, formula, data)
+risk_ratio(formula, data)
 }
 \arguments{
-\item{y}{0-1 binary response variable.}
-
-\item{x}{0-1 binary independent variable.}
-
 \item{formula}{A formula object to specify the model as
 normally used by glm.}
 

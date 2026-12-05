@@ -17,7 +17,7 @@ pool_bftest(object, method = "D1")
 The (combined) F-statistic, p-value and degrees of freedom.
 }
 \description{
-\code{pool_levenetest} Calculates the pooled F-statistic
+\code{pool_bftest} Calculates the pooled F-statistic
 of the Brown-Forsythe test.
 }
 \examples{

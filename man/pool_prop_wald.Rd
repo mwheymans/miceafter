@@ -5,7 +5,7 @@
 \title{Calculates the pooled proportion and standard error according
 to Wald across multiply imputed datasets.}
 \usage{
-pool_prop_wald(object, conf.level = 0.95, dfcom = NULL)
+pool_prop_wald(object, conf.level = 0.95, dfcom = NULL, df_small = TRUE)
 }
 \arguments{
 \item{object}{An object of class 'mistats' (repeated statistical
@@ -15,6 +15,9 @@ analysis across multiply imputed datasets).}
 
 \item{dfcom}{Complete data degrees of freedom. Default
 number is taken from function \code{prop_wald}}
+
+\item{df_small}{A logical value indicating if the small-sample correction
+for Rubin's Rules should be applied. Default is \code{TRUE}.}
 }
 \value{
 The proportion, the Confidence intervals, the standard error
@@ -26,8 +29,8 @@ standard error according to Wald across multiply imputed datasets
 and using Rubin's Rules.
 }
 \details{
-Before pooling, the proportions will be naturally log
-transformed and the pooled estimates back transformed to the original scale.
+Before pooling, the proportions will be logit transformed
+and the pooled estimates back transformed to the original scale.
 }
 \examples{
 

@@ -3,20 +3,16 @@
 #' \code{pool_cor} Calculates the pooled correlation coefficient and
 #'  Confidence intervals.
 #'
-#' @param data An object of class 'mistats' ('Multiply Imputed
-#'  Statistical Analysis'.) or a m x 2 matrix with C-index
-#'  values and standard errors in the first and second column.
-#'  For the latter option dfcom has to be provided.
+#' @param object An object of class 'mistats' ('Multiply Imputed
+#'  Statistical Analysis'.).
 #' @param conf.level conf.level Confidence level of the confidence intervals.
 #' @param dfcom Number of completed-data analysis degrees of freedom.
-#'  Default number is taken from function \code{cindex}
+#'  Default number is taken from function \code{cor_est}
 #' @param statistic if TRUE (default) the test statistic and p-value are
 #'  provided, if FALSE these are not shown. See details.
 #' @param df_small if TRUE (default) the (Barnard & Rubin) small sample
 #'  correction for the degrees of freedom is applied, if FALSE the old
 #'  number of degrees of freedom is calculated.
-#' @param approxim if "tdistr" a t-distribution is used (default), if "zdistr"
-#'  a z-distribution is used to derive a p-value for the test statistic.
 #'
 #' @details Rubin's Rules are used for pooling. The correlation coefficient is
 #'  first transformed using Fisher z transformation (function \code{cor2fz}) before
@@ -47,50 +43,55 @@
 #'  res
 #'
 #' @export
-pool_cor <- function(data,
+pool_cor <- function(object,
                      conf.level = 0.95,
                      dfcom=NULL,
-                     statistic=TRUE,
-                     df_small=TRUE,
-                     approxim="tdistr")
+                     statistic=FALSE,
+                     df_small=TRUE)
 {
 
   #if(data$call$expr$method=="kendall")
   #  statistic=FALSE
-  if(inherits(data, 'mistats')){
-    ra <- data.frame(do.call("rbind", data$statistics))
+  if(inherits(object, 'mistats')){
+    ra <- data.frame(do.call("rbind", object$statistics))
     colnames(ra) <- c("est", "se", "dfcom")
   } else {
-    if (!all(!is.data.frame(data) | !is.matrix(data)))
+    if (!is.data.frame(object) && !is.matrix(object))
       stop("Data should be a data frame or matrix")
-    ra <- data
+    ra <- as.data.frame(object)
+    if (ncol(ra) < 2)
+      stop("Data should contain the estimates (column 1) and standard errors (column 2)")
+    colnames(ra)[1:2] <- c("est", "se")
     if(is_empty(dfcom))
-      stop("Include number of complete data degrees of freedom")
+      stop("Include number of complete data degrees of freedom
+           (number of observations minus number of (model) parameters")
   }
 
   if(is_empty(dfcom)){
-    dfcom <- ra[,3][1]
+    dfcom <- ra$dfcom[1]-1
   } else {
     dfcom <- dfcom
   }
 
   # Fisher z transformation
-  ra[,1] <- cor2fz(ra[, 1])
+  est_tr <- cor2fz(ra[,1])
 
   # Pooling Fisher z values
-  pool_est <- pool_scalar_RR(est=ra[, 1],
-                             se=ra[, 2],
-                             logit_trans=FALSE,
-                             conf.level=0.95,
+  pool_est <- pool_scalar_RR(est=est_tr,
+                             se=ra$se,
                              statistic = statistic,
-                             dfcom=ra[,3][1],
-                             df_small=df_small,
-                             approxim=approxim)
+                             dfcom=dfcom,
+                             df_small=df_small)
+
+  alpha  <-
+    1 - (1 - conf.level) / 2
+  t_crit <-
+    stats::qt(alpha, df = pool_est$df)
 
   low_z <-
-    pool_est$pool_est - (pool_est$t * pool_est$pool_se)
+    pool_est$pool_est - (t_crit * pool_est$pool_se)
   high_z <-
-    pool_est$pool_est + (pool_est$t * pool_est$pool_se)
+    pool_est$pool_est + (t_crit * pool_est$pool_se)
 
   # Back transform
   rval <-
@@ -100,23 +101,18 @@ pool_cor <- function(data,
   high_r <-
     fz2cor(high_z)
 
-  if(statistic){
-    output <- matrix(c(rval, pool_est$pool_se,
-                       pool_est$t, low_r, high_r,
-                       pool_est$statistic,
-                       pool_est$pval), 1, 7)
-    colnames(output) <- c("Cor", "SE", "t",
-                          c(paste(conf.level*100, "CI low"),
-                            paste(conf.level*100, "CI high")),
-                          "statistic", "pval")
+  output <- matrix(c(rval, pool_est$pool_se,
+                     t_crit, low_r, high_r), 1, 5)
+  colnames(output) <- c("Cor", "SE", "t",
+                        paste(conf.level * 100, "CI low"),
+                        paste(conf.level * 100, "CI high"))
 
-  } else {
-    output <- matrix(c(rval, pool_est$pool_se,
-                       pool_est$t, low_r, high_r), 1, 5)
-    colnames(output) <- c("Cor", "SE", "t",
-                          c(paste(conf.level*100, "CI low"),
-                            paste(conf.level*100, "CI high")))
+  if (statistic) {
+    output <- cbind(output,
+                    statistic = pool_est$statistic,
+                    pval      = pool_est$pval)
   }
+
   class(output) <- 'mipool'
   return(output)
 }

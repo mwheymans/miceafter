@@ -6,16 +6,18 @@
 #' @param data Data frame with stacked multiple imputed datasets.
 #'   The original dataset that contains missing values must be excluded from the
 #'   dataset. The imputed datasets must be distinguished by an imputation variable,
-#'   specified under impvar, and starting by 1.
-#' @param nimp A numerical scalar. Number of imputed datasets. Default is 5.
+#'   specified under impvar, and starting by 1. Rows with missing values in the
+#'   variables of \code{fm0} or \code{fm1} are removed with a warning.
+#' @param nimp A numerical scalar. Number of imputed datasets to use, at least 2
+#'  and at most the number of imputed datasets in \code{data}.
 #' @param impvar A character vector. Name of the variable that distinguishes the
 #' imputed datasets.
 #' @param fm0 the null model.
 #' @param fm1 the (nested) model to compare. Must be larger than the null model.
 #' @param robust if TRUE a robust LRT is used (algorithm 1 in Chan and Meng), otherwise
 #'  algorithm 2 is used.
-#' @param model_type if TRUE (default) a logistic regression model is fitted, otherwise
-#'  a linear regression model is used
+#' @param model_type A character string. \code{"binomial"} (default) fits a logistic
+#'  regression model, \code{"linear"} a linear regression model.
 #'
 #' @return The D4 statistic, the numerator, df1 and denominator, df2 degrees of freedom
 #'  for the F-test.
@@ -47,9 +49,29 @@ pool_D4 <- function(data,
                     robust=TRUE,
                     model_type="binomial")
 {
+
+  nimp_avail <- length(unique(data[[impvar]]))
+  if(nimp < 2)
+    stop("nimp must be at least 2")
+  if(nimp > nimp_avail)
+    stop("nimp (", nimp, ") is larger than the number of imputed datasets in ",
+         "data (", nimp_avail, ")")
+
   m <- nimp
   data <-
-    filter(data, data[impvar] <= nimp)
+    filter(data, data[[impvar]] <= nimp)
+
+  # rows with missing values are removed.
+  model_vars <- unique(c(all.vars(fm0), all.vars(fm1)))
+  missing_vars <- setdiff(model_vars, names(data))
+  if(length(missing_vars) > 0)
+    stop("Variables not found in data: ", paste(missing_vars, collapse = ", "))
+  cc <- complete.cases(data[, model_vars, drop = FALSE])
+  if(!all(cc)) {
+    warning(sum(!cc), " rows with missing values in the model variables ",
+            "were removed, so that fm0 and fm1 are fitted on the same rows")
+    data <- data[cc, , drop = FALSE]
+  }
 
   if(model_type=="binomial") family="binomial"
   if(model_type=="linear") family="gaussian"
@@ -67,8 +89,6 @@ pool_D4 <- function(data,
   d_L_bar <-
     mean(-2*(mapply(function(x, y)
       x-y, x=ll0, y=ll1)))
-
-  d_L_bar
 
   # Log likelihood in stacked data
   ll0_S <-
@@ -89,10 +109,17 @@ pool_D4 <- function(data,
   h <- df1
   k <- df1-df0
 
+  # check that fm1 is larger than fm0.
+  if(k <= 0)
+    stop("fm1 must have more parameters than fm0 (df1 = ", k, "). ",
+         "Check that fm0 is the null model and is nested in fm1")
+
   if(robust){ # algorithm 1
     deltabar <- 2 * mean(unlist(ll1)) # input 3.7
     deltahat <- 2 * ll1_S # input 3.7
-    r <- (m + 1) / (h * (m - 1)) * (deltabar - deltahat)
+    # r truncated at 0,  r >= 0
+    # OLD:  r <- (m + 1) / (h * (m - 1)) * (deltabar - deltahat)
+    r <- max(0, (m + 1) / (h * (m - 1)) * (deltabar - deltahat))
   } else { # Algorithm 2
     rs <- (m + 1) / (k * (m - 1)) * (d_L_bar - d_S_hat)
     r <- max(0, rs)

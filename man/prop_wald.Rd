@@ -5,15 +5,20 @@
 \title{Calculates a single proportion and related standard error
 according to Wald}
 \usage{
-prop_wald(x, formula, data)
+prop_wald(data, formula = NULL, var = NULL)
 }
 \arguments{
-\item{x}{name of variable to calculate proportion.}
+\item{data}{An object of class \code{milist}, created by
+\code{df2milist}, \code{list2milist}, or \code{mids2milist}.}
 
-\item{formula}{A formula object to specify the model as normally used by glm.}
+\item{formula}{A formula of the form \code{outcome ~ 1}, where \code{outcome}
+is a binary (0/1) response variable. The right-hand side must always be
+\code{1} as no predictors are allowed. Either \code{formula} or \code{var}
+must be provided, but not both.}
 
-\item{data}{An objects of class \code{milist}, created by
-\code{df2milist}, \code{list2milist} or \code{mids2milist}.}
+\item{var}{A single character string giving the name of the binary (0/1)
+outcome variable in \code{data}, e.g. \code{var = "outcome"}. Either
+\code{var} or \code{formula} must be provided, but not both.}
 }
 \value{
 The proportion, standard error and complete data

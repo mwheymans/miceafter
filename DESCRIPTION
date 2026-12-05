@@ -25,7 +25,7 @@ Suggests:
     bookdown,
     readr
 Title: Data and Statistical Analyses after Multiple Imputation
-Version: 0.5.0
+Version: 1.0.0
 Authors@R: c(
    person("Martijn", "Heymans", email = "mw.heymans@amsterdamumc.nl", role=c("cre", "aut"),
    comment = c(ORCID = "0000-0002-3889-0921")),
@@ -47,9 +47,9 @@ Description:
 Encoding: UTF-8
 LazyData: true
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.2.0
 License: GPL (>= 2)
 URL: https://mwheymans.github.io/miceafter/
 BugReports: https://github.com/mwheymans/miceafter/issues
 VignetteBuilder: knitr
 Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.0

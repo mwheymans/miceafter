@@ -6,8 +6,7 @@
 #' @param x 0-1 binary independent variable.
 #' @param y 0-1 binary response variable.
 #' @param formula A formula object to specify the model as normally used by glm.
-#' @param data An objects of class \code{milist}, created by
-#'  \code{df2milist}, \code{df2milist} or \code{mids2milist}.
+#' @param data Optional. A data frame on which to evaluate or refit the model.
 #'
 #' @details Note that the standard error of the OR is in fact the
 #'  standard error of the (natural) log odds ratio.
@@ -26,60 +25,71 @@
 #'
 #' @export
 odds_ratio <- function(y,
-                      x,
-                      formula,
-                      data){
+                       x,
+                       formula,
+                       data){
 
-  call <- match.call()
+  is_formula <-
+    inherits(y, "formula")
 
-  if(!inherits(y,"formula")){
-    names_var <- all.vars(call, functions = FALSE)
-    if(length(names_var) > 2)
-      stop("x should include one variable")
-    eval_prop <- eval(call[[1L]], parent.frame())
-    X <- data.frame(y, x)
-    if(!all(X$x==1 | X$x==0))
+  if(!is_formula){
+
+    X <-
+      data.frame(y = y, x = x)
+
+    # check if x and y are binary (0 or 1)
+    if(!all(X$x == 1 | X$x == 0))
       stop("x variable should be a 0 - 1 variable")
-    if(!all(X$y==1 | X$y==0))
+    if(!all(X$y == 1 | X$y == 0))
       stop("y variable should be a 0 - 1 variable")
 
-    sub1 <- subset(X, x==1)
-    sub0 <- subset(X, x==0)
+    sub1 <-
+      subset(X, x == 1)
+    sub0 <-
+      subset(X, x == 0)
 
-    n1 <- nrow(sub1)
-    n0 <- nrow(sub0)
-
-    xa <- nrow(subset(sub1, y==1))
-    xb <- nrow(subset(sub1, y==0))
-    xc <- nrow(subset(sub0, y==1))
-    xd <- nrow(subset(sub0, y==0))
+    xa <-
+      nrow(subset(sub1, y == 1))
+    xb <-
+      nrow(subset(sub1, y == 0))
+    xc <-
+      nrow(subset(sub0, y == 1))
+    xd <-
+      nrow(subset(sub0, y == 0))
 
     OR <-
-      (xa *xd) / (xb * xc)
+      (xa * xd) / (xb * xc)
     log_se <-
       sqrt(1/xa + 1/xb + 1/xc + 1/xd)
     dfcom <-
-      nrow(X)-2
-    c(OR, log_se, dfcom)
+      nrow(X) - 2
+
+    output <-
+      matrix(c(OR, log_se, dfcom), 1, 3)
+    colnames(output) <-
+      c("OR", "Log_SE", "dfcom")
+    return(output)
+
   } else {
-    eval_prop <-
-      eval(call[[2]], parent.frame())
+
     fit <-
-      glm(eval_prop, y=TRUE, x=TRUE, family = binomial)
-    nr_var <-
-      attr(fit$terms, "term.labels")
+      glm(y, data = data, family = binomial)
+
+    nr_var <- attr(fit$terms, "term.labels")
     if(length(nr_var) > 1)
-      stop("Include single independent variable only or use function psfmi_lr")
+      stop("Include single independent variable only or use function glm_mi")
+
     OR <-
       exp(coef(fit)[2])
     OR_se <-
       sqrt(diag(vcov(fit))[2])
     dfcom <-
       df.residual(fit)
+
     output <-
       matrix(c(OR, OR_se, dfcom), 1, 3)
     colnames(output) <-
       c("OR", "SE", "dfcom")
-    output
+    return(output)
   }
 }
