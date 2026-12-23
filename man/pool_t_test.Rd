@@ -24,8 +24,8 @@ Default number is taken from function \code{cindex}.}
 \item{df_small}{A logical value indicating if the small-sample correction
 for Rubin's Rules should be applied. Default is \code{TRUE}.}
 
-\item{statistic}{if TRUE (default) the test statistic and p-value are
-provided, if FALSE these are not shown.}
+\item{statistic}{if TRUE the test statistic and p-value are
+provided, if FALSE (default) these are not shown.}
 }
 \value{
 An object of class \code{mipool} from which the following objects
